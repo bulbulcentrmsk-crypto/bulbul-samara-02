@@ -7,7 +7,7 @@ const base=pub?'https://bulbulcentrmsk-crypto.github.io/bulbul-samara-02/v021/':
  const browser=await chromium.launch({channel:'chrome',args:['--autoplay-policy=no-user-gesture-required']});
  try{
  let ok=false;
- for(let k=0;k<48&&!ok;k++){try{const x=await fetch(base+'talk.html?test='+Date.now());ok=x.ok&&hash(await x.text())===hash(fs.readFileSync(site+'talk.html'))}catch{}if(!ok)await wait(5000)}
+ for(let k=0;k<72&&!ok;k++){try{const x=await fetch(base+'talk.html?test='+Date.now());ok=x.ok&&hash(await x.text())===hash(fs.readFileSync(site+'talk.html'))}catch{}if(!ok)await wait(5000)}
  assert(ok,'Page does not match this revision');
  const page=await browser.newPage({viewport:{width:360,height:800},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:'ru-RU'});
  const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('ERR',String(e).slice(0,240))});
@@ -46,6 +46,34 @@ const base=pub?'https://bulbulcentrmsk-crypto.github.io/bulbul-samara-02/v021/':
  });
  console.log('CHECK response clips decoded',...extra);
  assert.equal(extra[0],extra[1]);
+ const prosody=await page.evaluate(async()=>{
+  const a=new AudioContext({sampleRate:22050});
+  function pitch(x){
+    const y=new Float32Array(1024),buf=new Float32Array(222),out=[];
+    for(let i=0;i+1024<x.length;i+=220){
+      let mean=0,energy=0;
+      for(let j=0;j<1024;j++)mean+=x[i+j]/1024;
+      for(let j=0;j<1024;j++){y[j]=x[i+j]-mean;energy+=y[j]*y[j]}
+      if(energy<.5)continue;
+      for(let d=60;d<=221;d++){
+       let r=0;for(let j=0;j<1024-d;j++)r+=y[j]*y[j+d];buf[d]=r/energy
+      }
+      let best=.5,lag=0;
+      for(let d=61;d<=220;d++)if(buf[d]>buf[d-1]&&buf[d]>=buf[d+1]&&buf[d]>best){best=buf[d];lag=d}
+      if(lag>0)out.push([i/22050,22050/lag])
+    }
+    const median=values=>{let ar=values.map(p=>p[1]).sort((a,b)=>a-b);return Math.round(ar[Math.floor(ar.length/2)])};
+    const end=out.at(-1)[0],tail=out.filter(p=>p[0]>=end-.23),first=out.filter(p=>p[0]<end-.23&&p[0]>end-.50);
+    return {endHz:median(tail),priorHz:first.length?median(first):null,n:tail.length,med:median(out)}
+  }
+  const results=[];
+  for(let i=0;i<3;i++){
+    const measure=async file=>pitch((await a.decodeAudioData(await(await fetch('lab/'+file+'.mp3')).arrayBuffer())).getChannelData(0));
+    results.push({i,intro:await measure('hello'+i),question:await measure(i+'-offer'),final:await measure(i+'-later')})
+  }
+  await a.close();return results
+ });
+ for(const row of prosody)console.log('DATA prosody',JSON.stringify(row));
  const result=await page.evaluate(async()=>{
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const until=async(fn,ms=28000)=>{const t=performance.now();while(performance.now()-t<ms){if(fn())return;await sleep(20)}throw Error('State timeout '+$('status').textContent+' / '+$('detail').textContent+' / '+$('live').textContent)};
@@ -76,10 +104,15 @@ const base=pub?'https://bulbulcentrmsk-crypto.github.io/bulbul-samara-02/v021/':
   const desk=trainingSession();
   for(const t of ['Один месяц','В воскресенье','Да подходит','Да подтверждаю','Да подтверждаю'])desk.reply(t);
   const single=desk.desk.count===1&&trainingSession().reply('Позовите администратора').block;
+  $('pick0').click();$('begin').click();await until(()=>phase==='talking');
+  $('pick2').click();send('Один месяц',false);await until(()=>phase==='talking');
+  const switched=eventsLog.at(-1).file==='2-bath.mp3';
+  $('end').click();if(!switched)throw Error("Voice switch failed");
+  
   return {cold,trials,blocked,single}
  });
  for(const t of result.trials)console.log('DATA android',JSON.stringify(t));
- console.log('CHECK cold/denied/duplicate',result.cold,result.blocked,result.single);
+ console.log('CHECK switch passed, cold/denied/duplicate',result.cold,result.blocked,result.single);
  const passed=result.trials.filter(t=>t.label===['bath','length','offer','later'][t.j]&&t.i===t.voice&&t.delay>0&&t.src===t.i+'-'+t.label+'.mp3');
  const seq=passed.map(t=>t.delay).sort((a,b)=>a-b);
  console.log('RESULT browser',passed.length,'of 12',seq,Math.round((seq[5]+seq[6])/2));
