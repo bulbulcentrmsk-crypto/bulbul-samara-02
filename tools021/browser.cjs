@@ -48,7 +48,10 @@ const fs=require('fs'),pw=require('playwright-core');
     if(heard)await wait(()=>play,4);
     turns.push({t:t==='~'?'Синтетический шум':t,heard,reply:desk.turns[n+1]?.text||'',tag:desk.tag,delay,voice:play?Math.round(play-last):null,warning:$('alert').textContent});
     if(!got||!heard||block())break;
-    if(goal==='done'&&turns.length===phrases.length&&desk.tag==='confirm'&&desk.count===0&&turns.length<=4&&desk.turns[n+1]?.text.includes('просто «да»'))phrases.push('Да')
+    // Keep the original input. After an explicit request, simulate a parent repeating the consent in full.
+    if(['done','duplicate'].includes(goal)&&t==='Да'&&['offer','confirm'].includes(desk.tag)&&desk.turns[n+1]?.text.includes('Повторите, пожалуйста, полную фразу')){
+      phrases.splice(turns.length,0,'Да подтверждаю')
+    }
    }
    const all=turns.length===phrases.length&&turns.every(x=>!!x.heard&&x.voice!==null);
    const ok=goal==='noise'?desk.count===0&&turns[0].heard===''&&/Не разобрал|Не слышно/.test(turns[0].warning):goal==='silent'?desk.count===0&&turns[0].heard===''&&/Не слышно/.test(turns[0].warning):all&&desk.tag===goal&&(name!=='Инструктор'||/Вера/.test(turns[0].reply))&&(name!=='Изменить время'||/16:30/.test(turns.at(-1).reply))&&(name!=='Запись младенца'||/ванн/.test(turns[0].reply))&&desk.count===(['done','duplicate'].includes(goal)?1:0)&&(name!=='Перебивание'||interrupted);

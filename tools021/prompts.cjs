@@ -26,4 +26,9 @@ for(const [answer,tag] of [['подтверждаем','done'],['да подтв
  const d=run(['Один месяц','Да',answer]);
  if(d.tag!==tag||d.count!==Number(tag==='done'))throw Error('Confirmation '+answer)
 }
+run(['Один месяц','не знаю']);
+const retry=run(['Один месяц','неясно','Да подходит','неясно','Да подтверждаю']);
+if(retry.count!==1)throw Error('Retry failed');
+const refusal=run(['Один месяц','неясно','нет']);
+if(refusal.count!==0||refusal.tag!=='cancel')throw Error('Unexpected selection');
 fs.writeFileSync('prompts.json',JSON.stringify([...phrases]));

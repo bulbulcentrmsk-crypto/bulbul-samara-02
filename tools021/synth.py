@@ -30,13 +30,16 @@ for i,t in enumerate(json.load(open('prompts.json'))):
     mapping[t.strip()]=name
     times.append(render(bot,t,sounds/name))
 (out/'samples.js').write_text('window.SAMPLE_MAP='+json.dumps(mapping,ensure_ascii=False))
+# Reuse the same parent recordings whenever the text matches, even when updating the bot.
+prior=json.loads((out/'inputs.json').read_text()) if (out/'inputs.json').exists() else {}
 parents={}
 for _,_,*turns in json.load(open('tools021/cases.json')):
     for t in turns:
         if t and t not in parents:
             file='test'+str(len(parents))+'.mp3'
             parents[t]=file
-            render(client,t,sounds/file)
+            if prior.get(t)!=file or not (sounds/file).is_file():
+                render(client,t,sounds/file)
 (out/'inputs.json').write_text(json.dumps(parents,ensure_ascii=False))
 if times:
     (out/'synthesis.json').write_text(json.dumps(times))
