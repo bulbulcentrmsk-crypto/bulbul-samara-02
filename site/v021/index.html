@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#eff8fd">
+<meta name="referrer" content="no-referrer"><title>ИИшечка · Буль-Буль Самара</title>
+<link rel="stylesheet" href="../style.css"><script defer src="../samara.js"></script><script defer src="voice.js"></script><script defer src="samples.js"></script><script defer src="vosk.js"></script><script defer src="mic.js"></script><script defer src="app.js"></script><style>#volume{width:65%;height:12px;margin:0 auto 6px}#detail{font-size:14px;overflow-wrap:anywhere;margin-bottom:8px}#live{margin:4px auto;overflow-wrap:anywhere}#settings label{overflow-wrap:anywhere}#settings select{width:100%;min-width:0}#micCheck{width:100%;background:#e3f2ff;margin-top:10px;border-radius:16px}.voice{min-width:0}.active .sea{min-height:105px}.active .rings{width:85px;height:85px}</style></head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="8.6" y="2" width="6.8" height="13" rx="3.4"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3m-3 0h6"/></symbol>
+<symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h11m4 0h3"/><circle cx="11" cy="7" r="2.6"/><circle cx="16" cy="17" r="2.6"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0118 0v3a5 5 0 01-5 5h-4"/><rect x="3" y="11" width="4" height="6" rx="2"/><rect x="17" y="11" width="4" height="6" rx="2"/></symbol>
+<symbol id="paper" viewBox="0 0 24 24"><path d="M4 3h16v14H9l-5 4zM8 8h8m-8 4h5"/></symbol>
+<symbol id="end" viewBox="0 0 24 24"><path d="M2 12c2-6 18-6 20 0l-1 4-5-1v-3a12 12 0 00-8 0v3l-5 1z"/></symbol>
+<symbol id="loc" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1116 0z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+</defs></svg>
+<header><div class="logo"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="19" cy="28" r="14" stroke="#0674cf" stroke-width="6"/><circle cx="35" cy="11" r="7" stroke="#12becc" stroke-width="5"/><path d="M12 27q1-6 7-6" stroke="#12becc" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="32" r="4" fill="#12becc"/></svg>Буль-Буль</div><div class="local"><svg class="ic"><use href="#loc"/></svg>Самара</div><button class="setting" id="pref" aria-label="Настройки голоса"><svg class="ic"><use href="#tune"/></svg><span>Настройки</span></button></header>
+<main>
+<section class="voice">
+ <div class="tag">Учебный режим · 0.2.1</div>
+ <h1>ИИшечка</h1><div class="subtitle">Виртуальный администратор</div>
+ <div class="sea" id="sea" aria-hidden="true">
+ <div class="rings"><div class="orb"><div class="bars"><i style="--h:13%;--d:-0ms"></i><i style="--h:25%;--d:-173ms"></i><i style="--h:45%;--d:-346ms"></i><i style="--h:29%;--d:-519ms"></i><i style="--h:59%;--d:-692ms"></i><i style="--h:39%;--d:-865ms"></i><i style="--h:24%;--d:-1038ms"></i><i style="--h:43%;--d:-1211ms"></i><i style="--h:18%;--d:-1384ms"></i></div></div></div>
+ <i class="air a"></i><i class="air b"></i><i class="air c"></i><i class="air d"></i><i class="air e"></i>
+ </div>
+ <div id="status" role="status">Готова к разговору</div>
+ <meter id="volume" min="0" max="1" value="0" aria-label="Уровень микрофона"></meter>
+<div id="live" role="status" hidden></div><div id="detail" aria-live="polite"></div>
+<div class="calls">
+ <button id="talk" class="primary"><svg class="ic"><use href="#mic"/></svg><span id="action">Начать разговор</span></button>
+ <button id="hang" hidden class="hang"><svg class="ic"><use href="#end"/></svg>Завершить</button>
+ </div>
+ <div id="alert" role="status" hidden></div>
+ <p id="privacy">Используйте вымышленные данные. Русский словарь загружается один раз, около 45 МБ. По умолчанию речь обрабатывается на устройстве.</p>
+</section>
+<section class="chat">
+ <div class="heading"><div><svg class="ic"><use href="#paper"/></svg><h2>Диалог</h2></div><button id="clear">Начать заново</button></div>
+ <div id="transcript" role="log" aria-live="polite"></div>
+ <div id="extra" hidden></div>
+ <div id="hints"></div>
+ <form id="typing"><input id="phrase" maxlength="300" aria-label="Реплика родителя" autocomplete="off" placeholder="Напишите или продиктуйте"><button type="submit" aria-label="Отправить реплику"><svg class="ic" viewBox="0 0 24 24"><path d="M3 3l18 9-18 9 3-9zm3 9h14"/></svg></button></form>
+</section>
+</main>
+<footer><span>Буль-Буль · Самара · 0.2.1</span><span>Без связи с CRM и реальных записей</span><a href="../finance.html" target="_blank" rel="noopener">Экономика</a><a href="./source.zip" download>Исходный код</a><a href="../">Версия 0.2</a><a href="report.html">Тесты</a><button id="audit">Журнал</button></footer>
+<dialog id="modal"><div class="heading"><h2 id="title">Настройки</h2><button id="close" aria-label="Закрыть">Закрыть</button></div>
+<div id="settings">
+<button type="button" id="micCheck">Проверить микрофон · 4 секунды</button>
+<label>Распознавание<select id="engine"><option value="local">На устройстве · русский</option><option value="chrome">Браузер · возможна передача речи</option></select></label>
+<label>Озвучка<select id="voices"><option value="">Нейтральный голос</option></select></label>
+<label>Скорость речи <output id="rateLabel">0,95×</output><input type="range" id="rate" min="0.75" max="1.25" step="0.05" value="0.95"></label>
+<label class="check"><input type="checkbox" id="vocal" checked>Озвучивать ответы</label>
+<label class="check"><input type="checkbox" id="auto" checked>Слушать после ответа</label>
+<label class="check"><input type="checkbox" id="vad">Перебивать голосом</label>
+<p>Для перебивания голосом лучше использовать наушники. Шум и эхо могут остановить ответ. Также можно нажать «Перебить» и говорить после сигнала «Слушаю».</p>
+<button id="tryVoice">Проверить звук</button>
+<label>Проверка записи<select id="mode"><option value="ok">Свободное место</option><option value="taken">Место заняли</option><option value="after">Обрыв после обработки</option><option value="before">Обрыв до обработки</option></select></label>
+<p>Учебные данные. Пример относится к 13 и 15 декабря 2026 года по времени Самары. Услуги и цены учебные. Тексты и журнал хранятся до сброса или закрытия страницы.</p>
+</div><div id="journal" hidden></div></dialog>
+</body></html>
