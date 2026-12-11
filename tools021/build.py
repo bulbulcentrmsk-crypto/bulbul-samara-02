@@ -1,0 +1,42 @@
+import pathlib as pl, json, subprocess as sp, sys, time, os, zipfile, traceback
+P=pl.Path
+d=P('site/v021')
+src=P('tools021')
+def read(name):
+    return (src/name).read_text()
+def patch(old, new, pairs):
+    body=(P('site')/old).read_text()
+    for a,b in pairs:
+        assert a in body, a
+        body=body.replace(a,b,1)
+    (d/new).write_text(body)
+def run(*cmd):
+    sp.run(cmd,check=True,timeout=540)
+def build():
+    patch('voice.js','voice.js',json.loads(read('logic.json'))+json.loads(read('age.json')))
+    app,index=json.loads(read('ui.json'))
+    patch('app.js','app.js',app)
+    patch('index.html','index.html',index)
+    (d/'mic.js').write_text(read('mic.js'))
+    for f in ['app.js','voice.js','mic.js']:
+        run('node','--check',str(d/f))
+    run('node','tools021/prompts.cjs')
+    run(sys.executable,'-m','pip','install','piper-tts==1.3.0','imageio-ffmpeg==0.6.0')
+    run(sys.executable,'tools021/synth.py')
+    run('npm','install','--no-save','--ignore-scripts','playwright-core@1.55.0')
+    proc=sp.Popen([sys.executable,'-m','http.server','8331','--directory','site','--bind','127.0.0.1'])
+    try:
+        time.sleep(1)
+        run('node','tools021/browser.cjs')
+    finally:
+        proc.terminate()
+    run(sys.executable,'tools021/report.py')
+    with zipfile.ZipFile(d/'source.zip','w',zipfile.ZIP_DEFLATED) as z:
+        for folder in [d,src]:
+            for f in folder.rglob('*'):
+                if f.is_file() and f.suffix not in ['.zip','.gz'] and f.name!='vosk.js':
+                    z.write(f)
+        for f in ['samara.js','finance.html','style.css','index.html','voice.js','app.js']:
+            z.write(P('site')/f)
+        z.write('.github/workflows/voice021.yml')
+build()

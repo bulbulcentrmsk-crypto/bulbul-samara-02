@@ -1,5 +1,5 @@
 const fs=require('fs'),read=f=>fs.readFileSync(f,'utf8');
-const create=Function(read('site/samara.js')+' '+read('site/v021/voice.js')+' return voiceDesk')();
+const create=Function(read('site/samara.js')+'\n'+read('site/v021/voice.js')+'\nreturn voiceDesk')();
 const phrases=new Set();
 function run(row){
  const d=create();phrases.add(d.begin().reply);

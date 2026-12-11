@@ -14,12 +14,16 @@ const fs=require('fs'),pw=require('playwright-core');
   const decoded={};
   for(const [t,file] of Object.entries(inputs))decoded[t]=await a.decodeAudioData(await (await fetch('sounds/'+file)).arrayBuffer());
   const start=performance.now();await loadSpeech();const loadMs=Math.round(performance.now()-start);
-  let dest;
-  Object.defineProperty(navigator.mediaDevices,'getUserMedia',{value:async()=>{dest=a.createMediaStreamDestination();return dest.stream}});
+  let dest,deny=false;
+  Object.defineProperty(navigator.mediaDevices,'getUserMedia',{value:async()=>{if(deny)throw new DOMException('test','NotAllowedError');dest=a.createMediaStreamDestination();return dest.stream}});
   let play=0;
   document.addEventListener('playing',()=>play=performance.now(),true);
   const original=HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play=function(){this.addEventListener('playing',()=>play=performance.now(),{once:true});return original.call(this)};
+  init();deny=true;const empty=desk.count;await localHear(true);
+  const blocked=$('alert').textContent.includes('Нет разрешения')&&desk.count===empty;
+  deny=false;init();
+  rows.push(['Неразборчивый звук','noise','~']);
   for(const [name,goal,...phrases] of rows){
    init();const turns=[];let interrupted=false;
    $('talk').click();await wait(()=>phase==='talking');
@@ -29,19 +33,25 @@ const fs=require('fs'),pw=require('playwright-core');
     const ready=await wait(()=>$('status').textContent==='Слушаю…'&&node021,25);
     if(!ready){turns.push({t,error:$('alert').textContent||$('status').textContent});break}
     await sleep(210);const n=desk.turns.length;play=0;
-    const clip=a.createBufferSource();clip.buffer=t?decoded[t]:a.createBuffer(1,16000,16000);clip.connect(dest);
+    const clip=a.createBufferSource();clip.buffer=t&&t!=='~'?decoded[t]:a.createBuffer(1,16000,16000);
+    if(t==='~'){
+      const ar=clip.buffer.getChannelData(0);
+      for(let i=0;i<ar.length;i++)ar[i]=.055*Math.sin(i*.22)+.021*Math.sin(i*.83)
+    }
+    clip.connect(dest);
     clip.start();const last=performance.now()+clip.buffer.duration*1000;
     const got=await wait(()=>desk.turns.length!==n||!listen,21);
     const delay=Math.round(performance.now()-last);
     const heard=desk.turns[n]?.text||'';
     if(heard)await wait(()=>play,4);
-    turns.push({t,heard,tag:desk.tag,delay,voice:play?Math.round(play-last):null,warning:$('alert').textContent});
+    turns.push({t:t==='~'?'Синтетический шум':t,heard,reply:desk.turns[n+1]?.text||'',tag:desk.tag,delay,voice:play?Math.round(play-last):null,warning:$('alert').textContent});
     if(!got||!heard||block())break
    }
-   const ok=goal==='silent'?desk.count===0&&turns[0].heard===''&&/Не слышно/.test(turns[0].warning):desk.tag===goal&&desk.count===(['done','duplicate'].includes(goal)?1:0)&&(name!=='Перебивание'||interrupted);
+   const all=turns.length===phrases.length&&turns.every(x=>!!x.heard&&x.voice!==null);
+   const ok=goal==='noise'?desk.count===0&&turns[0].heard===''&&/Не разобрал|Не слышно/.test(turns[0].warning):goal==='silent'?desk.count===0&&turns[0].heard===''&&/Не слышно/.test(turns[0].warning):all&&desk.tag===goal&&(name!=='Инструктор'||/Вера/.test(turns[0].reply))&&(name!=='Изменить время'||/16:30/.test(turns.at(-1).reply))&&(name!=='Запись младенца'||/ванн/.test(turns[0].reply))&&desk.count===(['done','duplicate'].includes(goal)?1:0)&&(name!=='Перебивание'||interrupted);
    out.push({name,goal,ok,turns,visits:desk.count});end()
   }
-  return {loadMs,width:document.documentElement.scrollWidth,out}
+  return {blocked,loadMs,width:document.documentElement.scrollWidth,out}
  },cases);
  fs.writeFileSync('site/v021/test.json',JSON.stringify(data,null,2));
  console.log(JSON.stringify(data))
