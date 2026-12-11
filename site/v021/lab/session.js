@@ -14,11 +14,11 @@ function trainingSession(){
   }
   if(/не звон|не пиш|не беспокой/.test(x)){desk.handle('не звоните');return say('stop')}
   if(/кто ты|вы робот|кто вы|как вас зовут/.test(x))return say('name');
-  if(/перед дума|перед ума|передума|повремен|отлож|подума|пока не уверен|пока не готов|пока не надо|не реши|сомнева/.test(x)){
+  if(/(?:^| )(?:мы |я )?(?:ещё |еще |пока )?(?:думаем|думаю|думает|передумаем)(?: |$)|если мы пере|перед дума|перед ума|передума|повремен|отлож|подума|пока не уверен|пока не готов|пока не надо|не реши|сомнева/.test(x)){
    if(desk.count){desk.handle('администратор');return say('laterDone')}
    desk.handle('нет');front=false;return say('later')
   }
-  if(!desk.count&&/не надо|не хочу|не записыва|не подтвержда|до свидания|спасибо пока|^отмена$/.test(x)){desk.handle('нет');return say('stop')}
+  if(!desk.count&&(/^(нет|нет спасибо|в другой раз)$/.test(x)&&previous==='later'||/не надо|не хочу|не записыва|не подтвержда|до свидания|спасибо пока|^отмена$/.test(x))){desk.handle('нет');return say('stop')}
   if(!desk.count&&age>0&&age<18){
    if(previous==='later'&&/повтор|^да$|напомн/.test(x))t='в воскресенье';
    if(/длит|долго|минут|сколько времени|по времени|занимает/.test(x))return say('length');
@@ -28,6 +28,9 @@ function trainingSession(){
    if(['length','first','cash'].includes(previous)&&/^(да|да подходит|да подтверждаю)$/.test(x))t='все варианты'
   }
   const r=desk.handle(t);const tag=r.tag;
+  if(!desk.count&&tag==='price'&&desk.state.age>0&&desk.state.age<18&&/1 500/.test(r.reply))return say('cash');
+  if(!desk.count&&tag==='clarify')return say('unclear');
+  if(!desk.count&&tag==='cancel'&&/^(нет|нет спасибо|отмена)$/.test(x))return say('stop');
   if(!desk.count&&tag==='offer'&&desk.state.age>0&&desk.state.age<18&&desk.state.offers.length===1){
     if(!asked&&!/воскрес|выходн|глеб|время|когда|к часу|в двенадцать/.test(x)){asked=true;return say('bath')}
     asked=true;front=true;return say('offer')

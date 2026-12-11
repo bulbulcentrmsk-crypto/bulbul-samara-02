@@ -10,10 +10,11 @@ const base=pub?'https://bulbulcentrmsk-crypto.github.io/bulbul-samara-02/v021/':
  for(let k=0;k<72&&!ok;k++){try{const x=await fetch(base+'talk.html?test='+Date.now());ok=x.ok&&hash(await x.text())===hash(fs.readFileSync(site+'talk.html'))}catch{}if(!ok)await wait(5000)}
  assert(ok,'Page does not match this revision');
  const page=await browser.newPage({viewport:{width:360,height:800},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:'ru-RU'});
- const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('ERR',String(e).slice(0,240))});
+ const errors=[];page.on('response',r=>{if(r.status()>=400)console.log('ERR HTTP',r.status(),r.url().slice(0,180))});page.on('pageerror',e=>{errors.push(String(e));console.log('ERR',String(e).slice(0,240))});
  page.on('console',e=>{if(e.type()==='error')console.log('ERR LOG',e.text().slice(0,160))});
  console.log('CHECK',browser.version(),base+'talk.html');
  await page.goto(base+'talk.html',{waitUntil:'domcontentloaded'});
+ const sessionScript=await page.request.get(base+'lab/session.js?v=2');assert.equal(hash(await sessionScript.body()),hash(fs.readFileSync(lab+'session.js')));
  await page.waitForFunction(()=>window.qaReady===true,null,{timeout:20000});
  const sizes=await page.evaluate(()=>[innerWidth,document.documentElement.scrollWidth]);
  assert.equal(sizes[0],sizes[1]);
@@ -103,6 +104,7 @@ const base=pub?'https://bulbulcentrmsk-crypto.github.io/bulbul-samara-02/v021/':
   }
   const desk=trainingSession();
   for(const t of ['Один месяц','В воскресенье','Да подходит','Да подтверждаю','Да подтверждаю'])desk.reply(t);
+  for(const phrase of ['а если мы думаем','а если мы перед думаем','а если мы передумает','пока не уверены']){const d=trainingSession();d.reply('ребёнку месяц');d.reply('в воскресенье');if(d.reply(phrase).label!=='later'||d.desk.count)throw Error('hesitation: '+phrase)}
   const single=desk.desk.count===1&&trainingSession().reply('Позовите администратора').block;
   $('pick0').click();$('begin').click();await until(()=>phase==='talking');
   $('pick2').click();send('Один месяц',false);await until(()=>phase==='talking');
