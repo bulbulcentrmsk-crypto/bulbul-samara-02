@@ -47,7 +47,12 @@ def verify():
     run(imageio_ffmpeg.get_ffmpeg_exe(),'-loglevel','error','-y','-i',str(d/'sounds'/file),'-af','adelay=900:all=1,apad=pad_dur=4','-ar','48000','-ac','1','-c:a','pcm_s16le','mic-test.wav')
     run('npm','install','--no-save','--ignore-scripts','playwright-core@1.55.0')
     run('node','tools021/public-check.cjs')
-if read('launch').strip().startswith('voice-audition'):
+if read('launch').strip().startswith('greeting-render'):
+    sp.run([sys.executable,'-u','tools021/greeting.py'],check=True,timeout=2500)
+elif read('launch').strip().startswith('greeting-check'):
+    run('npm','install','--no-save','--ignore-scripts','playwright-core@1.55.0')
+    run('node','tools021/greeting-check.cjs')
+elif read('launch').strip().startswith('voice-audition'):
     run('npm','install','--no-save','--ignore-scripts','playwright-core@1.55.0')
     run('node','tools021/audition.cjs')
 elif read('launch').strip().startswith('public-check'):
