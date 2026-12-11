@@ -1,31 +1,36 @@
-// Check publicly available preview links for the Russian voice shortlist.
-// No generation API, credentials, microphone or production data.
-const pw=require('playwright-core');
-const catalogs=[
- ['Sber','https://developers.sber.ru/docs/ru/salutespeech/guides/synthesis/voices'],
- ['MakeAudio','https://makeaudio.app/text-to-speech/russian'],
- ['Yandex','https://aistudio.yandex.ru/ru/docs/speechkit/tts/voices'],
- ['Silero','https://silero.ai/ru/'],
-];
+// Smoke-test the published comparison from a guest Chrome profile.
+// Only the catalog's public speech previews are played.
+const pw=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs');
+const url='https://bulbulcentrmsk-crypto.github.io/bulbul-samara-02/v021/voices.html';
+const sleep=t=>new Promise(r=>setTimeout(r,t));
 (async()=>{
+ const expected=fs.readFileSync('site/v021/voices.html','utf8');
+ let current=false;
+ for(let i=0;i<32;i++){
+   try{const r=await fetch(url+'?rev='+Date.now());if(r.ok&&await r.text()===expected){current=true;break}}catch{}
+   await sleep(6000);
+ }
+ assert(current,'Publication not ready');
  const b=await pw.chromium.launch({channel:'chrome'});
  try{
-  await Promise.all(catalogs.map(async ([label,url])=>{
-   const p=await b.newPage({locale:'ru-RU'});
-   try{
-    const res=await p.goto(url,{waitUntil:'domcontentloaded',timeout:22000});
-    await p.waitForTimeout(3000);
-    const links=await p.evaluate(()=>{
-      const items=new Set();
-      const add=v=>{try{let a=new URL(v,location.href);if(a.protocol==='https:'&&!a.search&&!a.username&&!a.password&&/\.(mp3|wav|ogg|opus|m4a)$/i.test(a.pathname))items.add(a.href)}catch{}};
-      for(let el of document.querySelectorAll('audio, audio source,a[download]'))add(el.src||el.href);
-      const html=document.documentElement.outerHTML;
-      for(let x of html.matchAll(/(?:https:\/\/|\/)[a-zA-Z0-9\-_:.%/]+\.(?:mp3|wav|ogg|opus|m4a)\b/gi))add(x[0]);
-      return [...items].slice(0,45);
-    });
-    console.log('CATALOG',label,res.status(),links.length);
-    for(let a of links)console.log('DEMO',label,a)
-   }catch(e){console.log('Unavailable',label,e.message.slice(0,130))}finally{await p.close()}
-  }));
+  const p=await b.newPage({viewport:{width:375,height:812},isMobile:true,hasTouch:true,locale:'ru-RU'});
+  p.on('pageerror',e=>console.log('PAGE-ERROR',e.message));
+  p.on('response',r=>{if(new URL(r.url()).pathname.endsWith('.mp3'))console.log('AUDIO',r.status(),r.headers()['content-type'])});
+  const home=await p.goto(url);
+  assert(home.ok());
+  const buttons=p.locator('.play');assert.equal(await buttons.count(),5);
+  const bad=[];
+  for(let i=0;i<5;i++){
+   await buttons.nth(i).tap();
+   try{await p.waitForFunction(n=>{const a=document.querySelectorAll('section')[n].audio;return a.error||a.currentTime>.8},i,{timeout:12500})}catch{}
+   const x=await p.evaluate(n=>{const el=document.querySelectorAll('section')[n],a=el.audio;return {name:el.querySelector('h2').innerText,duration:a.duration,elapsed:a.currentTime,playing:[...document.querySelectorAll('section')].filter(e=>!e.audio.paused).length,width:document.documentElement.scrollWidth,error:a.error?.message||el.querySelector('.error').textContent}},i);
+   console.log('PREVIEW',i+1,JSON.stringify(x));
+   if(x.elapsed<.7||x.playing!==1||x.width>375||x.error)bad.push(i+1);
+  }
+  await buttons.nth(4).tap();
+  await p.locator('.like').first().tap();
+  assert((await p.locator('#selection').innerText()).includes('Маруся'));
+  await p.locator('.like').first().tap();assert.equal(await p.locator('#selection').innerText(),'');
+  console.log('FAVORITES OK');assert.deepEqual(bad,[]);
  }finally{await b.close()}
-})().catch(e=>{console.error(e.message);process.exitCode=1});
+})().catch(e=>{console.error(e.message);process.exitCode=1})

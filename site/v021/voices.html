@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f2fbff">
+<title>Голос ИИшечки · Буль-Буль</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(175deg,#e3f8ff 0,#f6fbff 47%,#ecf7fb 100%);color:#0c3551;font:16px/1.43 system-ui,-apple-system,sans-serif;min-height:100vh}main{max-width:660px;margin:auto;padding:20px 18px 38px}
+header,.logo,.row,.heading,.player{display:flex;align-items:center}header,.heading{justify-content:space-between}header{margin-bottom:26px}header>span{font-size:13px;color:#39647c}.logo{font-size:20px;font-weight:820;color:#055fb7;letter-spacing:-.6px;gap:7px}.logo svg{width:36px}
+h1{font-size:clamp(30px,6.4vw,42px);letter-spacing:-1.3px;line-height:1.12;margin:0 0 9px}p{margin:0;color:#46657b}#intro{font-size:15px;margin-bottom:19px}section{background:#fff;border:1px solid #d8e9f1;box-shadow:0 4px 14px #13496a06;border-radius:21px;margin-bottom:11px;padding:14px 16px}
+section.playing{border-color:#2988d9;box-shadow:0 3px 12px #287cc312}.row{gap:12px}.desc{flex:1;min-width:0}.desc p{font-size:14px;line-height:1.3}
+button,input,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}button{border:none;background:transparent;font:inherit;cursor:pointer;color:inherit;padding:0}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fca92e;outline-offset:2px}button svg{width:23px;height:23px;display:block}
+.play,.like{display:grid;place-items:center;flex-shrink:0}.play{width:49px;height:49px;border-radius:50%;background:#076ac6;color:white}.play:active{transform:scale(.94)}.like{height:44px;width:40px;color:#688195}.like[aria-pressed=true]{color:#c7335f}.like[aria-pressed=true] svg{fill:currentColor}
+h2{margin:0 0 3px;font-size:20px;letter-spacing:-.4px;line-height:1.25}h2 small{font-size:13px;color:#547c96;font-weight:500;margin-right:6px;vertical-align:middle}
+.player{gap:9px;margin:8px 0 0 61px}input{height:25px;flex:1;min-width:28px;accent-color:#0e83cc;margin:0;cursor:pointer}.player span, .player a{font-size:12px;color:#335e79;white-space:nowrap;font-variant-numeric:tabular-nums}.player a{color:#1169aa;padding:6px 0}a{color:#075da0;text-underline-offset:3px}.error{font-size:13px;color:#9c302d;margin-top:6px}footer{margin:20px 1px;font-size:13px}footer p{margin-top:9px}#selection{font-size:15px;color:#0d5a74;background:#d9f3f4;border-radius:16px;padding:12px 15px}#selection:empty,.error:empty,.player[hidden],svg[hidden]{display:none}
+@media(max-width:430px){main{padding:15px 13px 30px}.row{gap:10px}section{padding:13px 10px 13px 13px}header{margin-bottom:21px}.desc p{font-size:13.5px}.player{margin-left:9px}button.like{width:39px}.play{width:46px;height:46px}}
+</style></head>
+<body><main><header><div class="logo"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="19" cy="28" r="14" stroke="#0674cf" stroke-width="6"/><circle cx="35" cy="11" r="7" stroke="#12becc" stroke-width="5"/><path d="M12 27q1-6 7-6" stroke="#12becc" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="32" r="4" fill="#12becc"/></svg>Буль-Буль</div><span>Самара · ИИшечка</span></header>
+<h1>Выбираем голос</h1>
+<p id="intro">Послушайте пять женских голосов. Сердечком можно отметить понравившиеся варианты.</p>
+<div id="list"></div><div id="selection" role="status"></div>
+<footer><p>Это готовые образцы из каталога ElevenLabs в Runway. Тексты различаются. Характеристики голосов взяты из описаний в каталоге.</p><p>Аудио загружается с сайта поставщика при нажатии. Выбор остаётся в этой вкладке. Чтобы выбрать голос для ИИшечки, напишите его номер в чат.</p><p><a href="./">Вернуться в тренажёр 0.2.1</a></p></footer>
+<noscript>Для прослушивания включите JavaScript.</noscript></main>
+<script>
+const options=[{"name":"Маруся","desc":"Тёплый голос для общения с клиентами","url":"https://runway-static-assets.s3.amazonaws.com/public-model-resources/pier-pledge/voice/sNQyZH8Wfcnv7zh3rHxR/50a0c5af2ff3f80604e61017fc0c77ac71c02a38d2e85e6061947bf7351ff7a5.mp3"},{"name":"Алиса","desc":"Молодой голос с чётким произношением","url":"https://runway-static-assets.s3.amazonaws.com/public-model-resources/pier-pledge/voice/t6lBrEl93uCiLR1Lgm8v/1c5d5a42dd07cc487544e8e3257b30649c783fbe22476cc7e65dd167b91bdea8.mp3"},{"name":"Наталья","desc":"Мягкая, спокойная подача","url":"https://runway-static-assets.s3.amazonaws.com/public-model-resources/pier-pledge/voice/dHAwRJVaEPhU907QLTPW/23f5fc259330d101415b818e964452cf16acd4999853e65c1fc57b3bc562cab6.mp3"},{"name":"Полина","desc":"Уверенная интонация для телефонных ответов","url":"https://runway-static-assets.s3.amazonaws.com/public-model-resources/pier-pledge/voice/wUndevsXFk0ArF7vJ61U/3de5bc493813976e38bf352c5cf07872e3eb4216b7cea269f130edd286bfe241.mp3"},{"name":"Елена","desc":"Зрелый голос, разговорная манера","url":"https://runway-static-assets.s3.amazonaws.com/public-model-resources/pier-pledge/voice/0ArNnoIAWKlT4WweaVMY/08be3c489d77eff8d38e57468b4222eed9835439cf854d5371e9af64340909a2.mp3"}];
+const list=document.querySelector('#list'),saved=new Set();
+const start='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5a1 1 0 0 1 1.5-.88l12 7.5a1 1 0 0 1 0 1.76l-12 7.5A1 1 0 0 1 7 19.5Z"/></svg>';
+const pause='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" rx="1.5" width="5" height="16"/><rect x="14" y="4" rx="1.5" width="5" height="16"/></svg>';
+const heart='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21 3.8 13C-2 6.5 6.4.6 12 6.4 17.6.6 26 6.5 20.2 13Z"/></svg>';
+const mark=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+let active;
+options.forEach(({name,desc,url},idx)=>{
+ const num=idx+1,el=document.createElement('section');
+ el.innerHTML='<div class="row"><button class="play">'+start+'</button><div class="desc"><h2><small>0'+num+'</small>'+name+'</h2><p>'+desc+'</p></div><button class="like" aria-pressed="false" aria-label="Выбрать голос '+name+'">'+heart+'</button></div><div class="player" hidden><input aria-label="Позиция в записи" type="range" value="0" min="0" max="100" step="0.1"><span>Загрузка…</span><a href="'+url+'" target="_blank" rel="noopener noreferrer">MP3</a></div><div class="error" role="alert"></div>';
+ const play=el.querySelector('.play'),like=el.querySelector('.like'),bar=el.querySelector('input'),time=el.querySelector('.player span'),tray=el.querySelector('.player'),err=el.querySelector('.error'),a=new Audio();
+ a.preload='none';
+ function paint(on){el.classList.toggle('playing',on);play.innerHTML=on?pause:start;play.setAttribute('aria-label',(on?'Пауза · ':'Послушать · ')+name)}
+ paint(false);
+ function show(){if(!Number.isFinite(a.duration))return;bar.max=a.duration;bar.value=a.currentTime;time.textContent=mark(a.currentTime)+' / '+mark(a.duration)}
+ a.ontimeupdate=a.onloadedmetadata=show;
+ bar.oninput=()=>{if(Number.isFinite(a.duration))a.currentTime=Number(bar.value)};
+ a.onplay=()=>paint(true);a.onpause=()=>paint(false);a.onended=()=>{paint(false);show()};
+ function fail(){paint(false);err.textContent='Не удалось запустить аудио. Попробуйте открыть MP3.';time.textContent='';}
+ a.onerror=fail;
+ play.onclick=()=>{
+  if(active&&active.el!==el){active.a.pause();active.tray.hidden=true}
+  active={a,el,tray};tray.hidden=false;err.textContent='';
+  if(!a.paused){a.pause();return}
+  if(!a.src||a.error)a.src=url;
+  a.play().catch(e=>{if(e.name!=='AbortError')fail()});
+ };
+ like.onclick=()=>{
+  if(saved.has(idx))saved.delete(idx);else saved.add(idx);
+  like.setAttribute('aria-pressed',String(saved.has(idx)));
+  document.querySelector('#selection').textContent=saved.size?'Мой выбор — '+[...saved].map(i=>(i+1)+'. '+options[i].name).join(', '):'';
+ };
+ el.audio=a;list.append(el);
+});
+window.addEventListener('pagehide',()=>active?.a.pause());
+</script></body></html>
