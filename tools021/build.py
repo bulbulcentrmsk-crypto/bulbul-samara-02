@@ -40,7 +40,8 @@ def build():
             z.write(P('site')/f)
         z.write('.github/workflows/voice021.yml')
 def verify():
-    run(sys.executable,'-m','pip','install','imageio-ffmpeg==0.6.0')
+    run(sys.executable,'-m','pip','install','--target','media-deps','imageio-ffmpeg==0.6.0')
+    sys.path.insert(0,str(P('media-deps').resolve()))
     import imageio_ffmpeg
     file=json.loads((d/'inputs.json').read_text())['Ребёнку один месяц']
     run(imageio_ffmpeg.get_ffmpeg_exe(),'-loglevel','error','-y','-i',str(d/'sounds'/file),'-af','adelay=900:all=1,apad=pad_dur=4','-ar','48000','-ac','1','-c:a','pcm_s16le','mic-test.wav')
