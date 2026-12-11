@@ -1,4 +1,38 @@
-" id="audit">','" id="audit">'))
+name: Samara 0.2
+on: [push, workflow_dispatch]
+permissions: {}
+concurrency: samara-pages
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preserve the original static release
+        run: |
+          set -eu
+          if [ ! -e site ]; then
+            mkdir site
+            cd site
+            Z=BulBul-Voice-0.2.zip
+            curl -fsS --proto '=https' -o "$Z" 'https://bulbul-voice-samara.usefulmelon11.chatgpt.site/BulBul-Voice-0.2.zip'
+            test "$(stat -c%s "$Z")" = 4776648
+            unzip -tq "$Z"
+            python3 - &&'PY'
+          import pathlib as P,zipfile
+          with zipfile.ZipFile('BulBul-Voice-0.2.zip') as z:
+              files=[n for n in z.namelist() if n.startswith('web/') and not n.endswith('/')]
+              assert len(files)==55 and sum(z.getinfo(n).file_size for n in files)&lt;9000000
+              for n in files:
+                  path=P.Path(n[4:])
+                  assert not path.is_absolute() and '..' not in path.parts and path.suffix in {'.js','.html','.css','.mp3'}
+                  path.parent.mkdir(parents=True,exist_ok=True)
+                  path.write_bytes(z.read(n))
+          h=P.Path('index.html')
+          body=h.read_text()
+          assert 'ИИшечка' in body and body.count('&lt;button id="audit"&gt;')==1
+          h.write_text(body.replace('&lt;button id="audit"&gt;','&lt;a href="./BulBul-Voice-0.2.zip" download&gt;Исходный код&lt;/a&gt;&lt;button id="audit"&gt;'))
           PY
             for f in index.html finance.html samara.js app.js voice.js style.css samples.js; do test -s "$f"; done
             test "$(find sounds -name '*.mp3' | wc -l)" = 48
