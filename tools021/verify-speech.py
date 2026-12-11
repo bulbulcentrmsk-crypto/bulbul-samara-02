@@ -25,13 +25,8 @@ for domain in ['openaipublic.azureedge.net','openaipublic.blob.core.windows.net'
     except sp.CalledProcessError:pass
 else:raise RuntimeError('Could not verify Whisper weights')
 recognizer=whisper.load_model('./medium.pt',device='cpu')
-import json
-outputs={}
-for n in (('0','1','2','3') if 'takes' in sys.argv else ('01','03')):
-    path='take'+n+'.mp3' if 'takes' in sys.argv else 'site/v021/greeting/'+n+'.mp3'
-    raw=sp.check_output([imageio_ffmpeg.get_ffmpeg_exe(),'-loglevel','error','-i',path,'-ac','1','-ar','16000','-f','f32le','-'])
+for n in ('01','03'):
+    raw=sp.check_output([imageio_ffmpeg.get_ffmpeg_exe(),'-loglevel','error','-i','site/v021/greeting/'+n+'.mp3','-ac','1','-ar','16000','-f','f32le','-'])
     inp=np.frombuffer(raw,dtype='<f4').copy()
     result=recognizer.transcribe(inp,language='ru',fp16=False,temperature=0,beam_size=5,condition_on_previous_text=False)
     print('TRANSCRIPT',n,result['text'].strip(),flush=True)
-    outputs[n]=result['text'].strip()
-if 'takes' in sys.argv: Path("blind-text.json").write_text(json.dumps(outputs,ensure_ascii=False))

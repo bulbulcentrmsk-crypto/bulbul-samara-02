@@ -47,7 +47,17 @@ def verify():
     run(imageio_ffmpeg.get_ffmpeg_exe(),'-loglevel','error','-y','-i',str(d/'sounds'/file),'-af','adelay=900:all=1,apad=pad_dur=4','-ar','48000','-ac','1','-c:a','pcm_s16le','mic-test.wav')
     run('npm','install','--no-save','--ignore-scripts','playwright-core@1.55.0')
     run('node','tools021/public-check.cjs')
-if read('launch').strip().startswith('greeting-render'):
+if read('launch').strip().startswith('talk-'):
+    job=read('launch').strip().split('-')[1]
+    if job in ['inspect','make']:
+        run(sys.executable,'-m','pip','install','--disable-pip-version-check','-q','vosk-tts==0.3.61','onnxruntime==1.23.2','tokenizers==0.22.1','numpy==2.2.6','imageio-ffmpeg==0.6.0','scipy==1.15.3','vosk==0.3.45')
+        run(sys.executable,'-u','tools021/talk/inspect_model.py',job)
+    if job=='make':
+        run(sys.executable,'-u','tools021/talk/render.py')
+    if job in ['make','check']:
+        run('npm','install','--no-save','--ignore-scripts','playwright-core@1.55.0','onnxruntime-web@1.22.0')
+        sp.run(['node','tools021/talk/test.cjs',job],check=True,timeout=680)
+elif read('launch').strip().startswith('greeting-render'):
     sp.run([sys.executable,'-u','tools021/greeting.py'],check=True,timeout=2500)
 elif read('launch').strip().startswith('greeting-check'):
     run('npm','install','--no-save','--ignore-scripts','playwright-core@1.55.0')
