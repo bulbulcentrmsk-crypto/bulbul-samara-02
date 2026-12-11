@@ -46,6 +46,7 @@ cold=elapsed(start)
 assert all(m.config['speaker_id_map']['female_'+str(i)]==i for i in range(3))
 print('META model ready',cold)
 def raw(text,i):
+    text=text.replace('«','').replace('»','').replace('—',',')
     return s.synth_audio(text,speaker_id=i,noise_level=.66,duration_noise_level=.53,speech_rate=[1.055,.94,1.,1.,1.][i])
 def hear(w):
     r=vosk.KaldiRecognizer(recog,16000)
@@ -66,7 +67,7 @@ def sentence(t,i):
         y.append(w)
     return np.concatenate(y),chunks
 def parent(lines):
-    for man in [3,4]:
+    for man in [4,3]:
         x=[];heard=[]
         for j,t in enumerate(lines):
             w=clean(raw(t,man))
@@ -129,4 +130,5 @@ for k,t in a.items():
     for i in range(3):
         save(f'{i}-{k}.mp3',sentence(t,i)[0])
 (root/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=1))
+shutil.copyfile(folder/'page.html',base/'talk.html')
 print('RESULT assets',len(list(root.glob('*.mp3'))))
