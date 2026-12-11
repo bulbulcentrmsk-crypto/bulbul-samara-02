@@ -50,10 +50,13 @@ def verify():
 if read('launch').strip().startswith('talk-'):
     job=read('launch').strip().split('-')[1]
     if job in ['inspect','make']:
-        run(sys.executable,'-m','pip','install','--disable-pip-version-check','-q','vosk-tts==0.3.61','onnxruntime==1.23.2','tokenizers==0.22.1','numpy==2.2.6','imageio-ffmpeg==0.6.0','scipy==1.15.3','vosk==0.3.45')
-        run(sys.executable,'-u','tools021/talk/inspect_model.py',job)
+        py=sorted(P(os.environ['RUNNER_TOOL_CACHE']).glob('Python/3.12.*/x64/bin/python3'))[-1]
+        run(py,'-m','venv','voice-env')
+        py='voice-env/bin/python'
+        run(py,'-m','pip','install','--disable-pip-version-check','-q','vosk-tts==0.3.61','onnxruntime==1.23.2','tokenizers==0.22.1','numpy==2.2.6','imageio-ffmpeg==0.6.0','scipy==1.15.3','vosk==0.3.45')
+        run(py,'-u','tools021/talk/inspect_model.py',job)
     if job=='make':
-        run(sys.executable,'-u','tools021/talk/render.py')
+        run(py,'-u','tools021/talk/render.py')
     if job in ['make','check']:
         run('npm','install','--no-save','--ignore-scripts','playwright-core@1.55.0','onnxruntime-web@1.22.0')
         sp.run(['node','tools021/talk/test.cjs',job],check=True,timeout=680)
