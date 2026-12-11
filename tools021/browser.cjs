@@ -32,7 +32,9 @@ const fs=require('fs'),pw=require('playwright-core');
    for(const t of phrases){
     const ready=await wait(()=>$('status').textContent==='Слушаю…'&&node021,25);
     if(!ready){turns.push({t,error:$('alert').textContent||$('status').textContent});break}
-    await sleep(210);const n=desk.turns.length;play=0;
+    await sleep(210);const n=desk.turns.length;play=0;let rendered=0;
+    const observer=new MutationObserver(()=>{if(!rendered&&desk.turns.length>n)rendered=performance.now()});
+    observer.observe($('transcript'),{childList:true});
     const clip=a.createBufferSource();clip.buffer=t&&t!=='~'?decoded[t]:a.createBuffer(1,16000,16000);
     if(t==='~'){
       const ar=clip.buffer.getChannelData(0);
@@ -41,11 +43,12 @@ const fs=require('fs'),pw=require('playwright-core');
     clip.connect(dest);
     clip.start();const last=performance.now()+clip.buffer.duration*1000;
     const got=await wait(()=>desk.turns.length!==n||!listen,21);
-    const delay=Math.round(performance.now()-last);
+    observer.disconnect();const delay=Math.round((rendered||performance.now())-last);
     const heard=desk.turns[n]?.text||'';
     if(heard)await wait(()=>play,4);
     turns.push({t:t==='~'?'Синтетический шум':t,heard,reply:desk.turns[n+1]?.text||'',tag:desk.tag,delay,voice:play?Math.round(play-last):null,warning:$('alert').textContent});
-    if(!got||!heard||block())break
+    if(!got||!heard||block())break;
+    if(goal==='done'&&turns.length===phrases.length&&desk.tag==='confirm'&&desk.count===0&&turns.length<=4&&desk.turns[n+1]?.text.includes('просто «да»'))phrases.push('Да')
    }
    const all=turns.length===phrases.length&&turns.every(x=>!!x.heard&&x.voice!==null);
    const ok=goal==='noise'?desk.count===0&&turns[0].heard===''&&/Не разобрал|Не слышно/.test(turns[0].warning):goal==='silent'?desk.count===0&&turns[0].heard===''&&/Не слышно/.test(turns[0].warning):all&&desk.tag===goal&&(name!=='Инструктор'||/Вера/.test(turns[0].reply))&&(name!=='Изменить время'||/16:30/.test(turns.at(-1).reply))&&(name!=='Запись младенца'||/ванн/.test(turns[0].reply))&&desk.count===(['done','duplicate'].includes(goal)?1:0)&&(name!=='Перебивание'||interrupted);

@@ -21,4 +21,9 @@ for(let p of ['Один месяц','Два года','Два года во вт
   run([p,s,'Да','Да'])
  }
 }
+run(['Один месяц','Да','Не расслышал']);
+for(const [answer,tag] of [['подтверждаем','done'],['да подтверждая','confirm'],['не подтверждаю','cancel'],['нет','cancel'],['не знаю','confirm']]){
+ const d=run(['Один месяц','Да',answer]);
+ if(d.tag!==tag||d.count!==Number(tag==='done'))throw Error('Confirmation '+answer)
+}
 fs.writeFileSync('prompts.json',JSON.stringify([...phrases]));

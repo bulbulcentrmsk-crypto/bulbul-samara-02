@@ -28,8 +28,7 @@ mapping={}
 for i,t in enumerate(json.load(open('prompts.json'))):
     name='hello.mp3' if i==0 else str(i)+'.mp3'
     mapping[t.strip()]=name
-    if not (sounds/name).exists():
-        times.append(render(bot,t,sounds/name))
+    times.append(render(bot,t,sounds/name))
 (out/'samples.js').write_text('window.SAMPLE_MAP='+json.dumps(mapping,ensure_ascii=False))
 parents={}
 for _,_,*turns in json.load(open('tools021/cases.json')):
