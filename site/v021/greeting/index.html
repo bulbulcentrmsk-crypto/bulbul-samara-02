@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#edf9ff"><meta name="referrer" content="no-referrer">
+<title>Два приветствия · Буль-Буль</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#103451;background:radial-gradient(ellipse at 100% -10%,#d2f5f1,transparent 50%),linear-gradient(150deg,#eaf7ff,#f7fbff 60%,#e9f6ff);min-height:100vh;font:16px/1.45 system-ui,-apple-system,sans-serif}
+main{max-width:636px;margin:auto;padding:22px 18px 36px}header,.logo,.bar,.control,.foot,.buttons,button,a{display:flex;align-items:center}header,.bar,.foot{justify-content:space-between}
+.logo{color:#0667c3;font-weight:850;font-size:21px;letter-spacing:-.7px;gap:6px}.logo svg{width:39px}header span{color:#41647d;font-weight:550;font-size:13px}
+h1{margin:20px 0 6px;font-size:clamp(30px,7.5vw,42px);letter-spacing:-1.4px;line-height:1.12}p{margin:0}#intro{color:#395e75;font-size:15px;margin-bottom:19px}
+article{--c:#0064c5;--wash:#e6f3ff;border:1px solid #d7e8f1;background:white;border-radius:22px;margin:0 0 13px;padding:17px 19px 15px;box-shadow:0 4px 15px #0b466207}
+article:nth-of-type(2){--c:#007c75;--wash:#dff8f3}
+article.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}h2{font-size:19px;font-weight:720;letter-spacing:-.36px;line-height:1.25;margin:0}
+.number{background:var(--wash);color:var(--c);padding:5px 10px;border-radius:11px;font-size:14px;white-space:nowrap;font-weight:740}
+.bar{gap:10px;justify-content:flex-start}.control{gap:14px;padding:14px 0 7px}.foot{margin-left:66px}
+button,a,input{font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{cursor:pointer;justify-content:center;border:0;background:none;color:inherit;padding:0}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ec9b12;outline-offset:3px}
+.play{background:var(--c);border-radius:50%;width:52px;flex:0 0 52px;height:52px;color:#fff}.play svg{height:25px;width:25px;fill:currentColor}
+.play:active{transform:scale(.96)}.track{flex:1;min-width:0}.track input{cursor:pointer;width:100%;margin:0;display:block;accent-color:var(--c);height:32px}
+.foot{font-variant-numeric:tabular-nums;font-size:14px;color:#4b667b;margin-top:-12px;gap:8px}
+a{color:var(--c);text-decoration:underline;text-underline-offset:3px;font-weight:600;min-height:34px}
+#both{width:100%;border-radius:16px;background:#103e63;color:white;font-size:16px;font-weight:645;min-height:50px;gap:9px}
+#both svg{fill:currentColor;width:21px;height:21px}
+#state{font-size:14px;color:#2f5875;margin:9px auto;text-align:center;min-height:21px}
+blockquote{margin:17px 0 18px;font-size:16px;line-height:1.55;border-left:3px solid #76cdd3;padding-left:15px}
+footer{color:#4d6c80;font-size:13px;line-height:1.5}footer a{display:inline-flex;color:#1562a2;font-weight:520}
+@media(max-width:420px){main{padding:15px 14px 30px}h1{margin-top:18px}h2{font-size:17px}.logo{font-size:19px}.logo svg{width:33px}article{padding:14px 14px 11px}.foot{font-size:13px;margin-left:59px}.play{width:46px;flex-basis:46px;height:46px}.number{padding:4px 9px}.control{gap:12px;padding-top:11px}}
+</style></head><body><main>
+<header><div class="logo"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="19" cy="28" r="14" stroke="#0674cf" stroke-width="6"/><circle cx="35" cy="11" r="7" stroke="#12becc" stroke-width="5"/><path d="M12 27q1-6 7-6" stroke="#12becc" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="32" r="4" fill="#12becc"/></svg>Буль-Буль</div><span>ИИшечка · Самара</span></header>
+<h1>Какой голос выбрать?</h1><p id="intro">Одна фраза, две интонации. Сравните по очереди или включите оба варианта подряд.</p>
+<article data-n="01"><div class="bar"><span class="number">№ 1</span><h2>Тёплый и бодрый</h2></div>
+<div class="control"><button class="play" aria-label="Включить голос 1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3L21 12L6 21Z"/></svg></button><div class="track"><input type="range" min="0" max="1000" value="0" aria-label="Позиция записи 1"></div></div>
+<div class="foot"><span>0:00</span><a href="01.mp3" download="BulBul-01.mp3">Скачать MP3</a></div></article>
+<article data-n="03"><div class="bar"><span class="number">№ 3</span><h2>Мягкий и спокойный</h2></div>
+<div class="control"><button class="play" aria-label="Включить голос 3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3L21 12L6 21Z"/></svg></button><div class="track"><input type="range" min="0" max="1000" value="0" aria-label="Позиция записи 3"></div></div>
+<div class="foot"><span>0:00</span><a href="03.mp3" download="BulBul-03.mp3">Скачать MP3</a></div></article>
+<button id="both"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5L13 12L3 19ZM13 5L23 12L13 19Z"/></svg><span>Слушать оба подряд</span></button>
+<p id="state" role="status">Сначала № 1, затем № 3</p>
+<blockquote>Здравствуйте! Добро пожаловать в Буль-Буль! Подскажите, сколько вашему малышу месяцев или лет? Я помогу подобрать занятие и удобное время</blockquote>
+<footer>Оба голоса созданы с помощью Qwen3-TTS по описаниям характера. Номера соответствуют пожеланиям к подаче. Записи людей для создания этих вариантов не использовались.<br><a href="../">Вернуться в тренажёр 0.2.1</a></footer></main>
+<script>
+const audio=new Audio(),statusLine=document.querySelector('#state'),both=document.querySelector('#both'),cards=[...document.querySelectorAll('article')];
+audio.preload='auto';audio.playsInline=true;
+let index=-1,all=false,timer,serial=0;
+const saved=[0,0],lengths=[0,0],fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function draw(){
+ cards.forEach((c,i)=>{
+  const active=index===i&&!audio.paused;
+  c.classList.toggle('on',active);
+  c.querySelector('path').setAttribute('d',active?'M5 4H10V20H5ZM14 4H19V20H14Z':'M6 3L21 12L6 21Z');
+  c.querySelector('.play').setAttribute('aria-label',(active?'Пауза · ':'Слушать · ')+Number(c.dataset.n));
+  c.querySelector('.foot span').textContent=fmt(saved[i])+(lengths[i]?' / '+fmt(lengths[i]):'');
+  if(lengths[i])c.querySelector('input').value=saved[i]/lengths[i]*1000;
+ });
+ both.querySelector('span').textContent=all?'Остановить сравнение':'Слушать оба подряд'
+}
+function stop(){
+ clearTimeout(timer);serial++;all=false;audio.pause();draw();
+}
+function start(i,sequence){
+ clearTimeout(timer);const token=++serial;
+ audio.pause();all=sequence;index=i;
+ const file=cards[i].querySelector('a').href;
+ if(audio.src!==file||audio.error)audio.src=file;
+ if(lengths[i]&&saved[i]>=lengths[i]-.08)saved[i]=0;
+ audio.currentTime=saved[i];statusLine.textContent='Загружаю голос № '+Number(cards[i].dataset.n);
+ audio.play().then(()=>{if(token===serial){statusLine.textContent='Звучит вариант № '+Number(cards[i].dataset.n);draw()}}).catch(()=>{if(token===serial){stop();statusLine.textContent='Нажмите «Скачать MP3», чтобы открыть запись отдельно.'}});
+}
+audio.ontimeupdate=()=>{if(index>=0&&!audio.ended){saved[index]=audio.currentTime;draw()}};
+audio.onended=()=>{
+ saved[index]=0;
+ if(all&&index===0){statusLine.textContent='Следом № 3';draw();timer=setTimeout(()=>start(1,true),650)}
+ else{all=false;statusLine.textContent='Можно прослушать ещё раз';draw()}
+};
+cards.forEach((c,i)=>{
+ const probe=new Audio();probe.preload='metadata';probe.onloadedmetadata=()=>{if(Number.isFinite(probe.duration)){lengths[i]=probe.duration;draw()}};probe.src=c.querySelector('a').href;
+ c.querySelector('.play').onclick=()=>{if(index===i&&!audio.paused){stop();statusLine.textContent='Пауза'}else start(i,false)};
+ c.querySelector('input').oninput=e=>{if(!lengths[i])return;saved[i]=Number(e.target.value)*lengths[i]/1000;if(index===i)audio.currentTime=saved[i];draw()}
+});
+both.onclick=()=>{if(all){stop();statusLine.textContent='Сравнение остановлено'}else{saved.fill(0);start(0,true)}};
+window.addEventListener('pagehide',stop);
+draw();
+</script></body></html>

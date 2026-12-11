@@ -51,7 +51,11 @@ if read('launch').strip().startswith('greeting-render'):
     sp.run([sys.executable,'-u','tools021/greeting.py'],check=True,timeout=2500)
 elif read('launch').strip().startswith('greeting-check'):
     run('npm','install','--no-save','--ignore-scripts','playwright-core@1.55.0')
-    run('node','tools021/greeting-check.cjs')
+    check=sp.Popen([sys.executable,'-u','tools021/verify-speech.py'])
+    try:
+        run('node','tools021/greeting-check.cjs')
+    finally:
+        assert check.wait(timeout=700)==0, 'Independent speech test failed'
 elif read('launch').strip().startswith('voice-audition'):
     run('npm','install','--no-save','--ignore-scripts','playwright-core@1.55.0')
     run('node','tools021/audition.cjs')
