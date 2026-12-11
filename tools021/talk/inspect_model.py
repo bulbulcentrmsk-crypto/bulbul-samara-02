@@ -6,6 +6,7 @@ name='vosk-model-tts-ru-0.9-multi'
 def trigger():
     sp.run(['curl','--fail','--retry','3','-sSL','https://alphacephei.com/vosk/models/'+name+'.zip','-o','ru-voices.zip'],check=True)
     print('META SHA',hashlib.sha256(P('ru-voices.zip').read_bytes()).hexdigest())
+    assert hashlib.sha256(P('ru-voices.zip').read_bytes()).hexdigest()=='0aa332451ce46bfdbd620e74765fc16a4087988067c299969121ed0f8ed5bdf2'
     sp.run(['unzip','-q','ru-voices.zip'],check=True)
     print('META FILES',[(str(x),x.stat().st_size) for x in P(name).rglob('*') if x.is_file()][:14])
     if sys.argv[1]!='inspect':return
