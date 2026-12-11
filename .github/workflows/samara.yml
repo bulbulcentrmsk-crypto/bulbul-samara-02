@@ -1,0 +1,28 @@
+" id="audit">','" id="audit">'))
+          PY
+            for f in index.html finance.html samara.js app.js voice.js style.css samples.js; do test -s "$f"; done
+            test "$(find sounds -name '*.mp3' | wc -l)" = 48
+            sha256sum "$Z"
+            touch .nojekyll
+            cd ..
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add site
+            git commit -m 'Archive the public Samara 0.2 release and offline audio'
+            git push
+          fi
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  publish:
+    needs: bundle
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
