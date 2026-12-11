@@ -40,7 +40,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
       const res=await fetch(a.href,{cache:'reload'});
       const bytes=await res.arrayBuffer();
       const sha=await crypto.subtle.digest('SHA-256',bytes);
-      const data=await ctx.decodeAudioData(bytes);
+      const data=await ctx.decodeAudioData(bytes.slice(0));
       const channel=data.getChannelData(0);
       let sum=0,peak=0;
       for(const f of channel){sum+=f*f;peak=Math.max(peak,Math.abs(f))}

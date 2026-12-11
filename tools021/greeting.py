@@ -7,7 +7,7 @@ REV="5ecdb67327fd37bb2e042aab12ff7391903235d3"
 OUT=Path("site/v021/greeting")
 WEIGHTS=Path("voice-design-weights")
 FILES=["config.json","generation_config.json","merges.txt","model.safetensors","preprocessor_config.json","speech_tokenizer/config.json","speech_tokenizer/configuration.json","speech_tokenizer/model.safetensors","speech_tokenizer/preprocessor_config.json","tokenizer_config.json","vocab.json"]
-SEED=121126
+SEED=260111
 def cmd(*args,seconds=550):
     sp.run([str(a) for a in args],check=True,timeout=seconds)
 def setup():
@@ -32,7 +32,7 @@ def main():
         for job in jobs: job.result()
     os.environ.update(HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',OMP_NUM_THREADS='4',MKL_NUM_THREADS='4',OPENBLAS_NUM_THREADS='1',TOKENIZERS_PARALLELISM='false')
     cmd('greeting-env/bin/python','-u',__file__,'render',seconds=1560)
-    cmd('greeting-env/bin/python','-u',__file__,'evaluate',seconds=200)
+    cmd('greeting-env/bin/python','-u',__file__,'evaluate',seconds=830)
 def render():
     import numpy as np,torch,soundfile as sf
     from qwen_tts import Qwen3TTSModel
@@ -44,12 +44,12 @@ def render():
     random.seed(SEED);np.random.seed(SEED);torch.manual_seed(SEED)
     print("Loading",MODEL,REV,"CPU",dtype,torch.get_num_threads(),flush=True)
     q=Qwen3TTSModel.from_pretrained(str(WEIGHTS),device_map='cpu',dtype=dtype,attn_implementation='sdpa')
-    common="A native Russian woman from central Russia speaking standard Russian, studio-quality dry clear speech. Greet one parent over the phone. Articulate both words in the name Буль-Буль, then ask the age question gently with a natural rising intonation. Short natural pauses between sentences. Speak only the supplied text."
+    common="Speak fluent standard Russian. Clear, relaxed, animated studio speech addressed to a single parent. Articulate the word занятие in the singular, with a distinctly audible final е, followed by a short breath before continuing. No added words."
     styles=[
-      "Young adult female voice, around 29, bright and clear, mid-high pitch, welcoming and engaged, with a warm audible smile. Lively conversational pace, friendly and helpful, never exaggerated. ",
-      "Adult female voice, around 37, smooth velvety lower middle register, soft, unhurried and reassuring. Speak with empathy, calm clear diction, very gentle smile and a relaxed cadence. ",
-      "A cheerful, approachable young female receptionist with a clear, warm, lilting voice. Medium pitch, a soft smile and energetic natural phrasing. ",
-      "A mature, soothing and compassionate female receptionist with a slightly deeper soft rounded voice. Relaxed natural pacing, warm and very clear, reassuring, not whispering. "]
+      "Native Russian woman about 29, cheerful and attentive, clear sweet mid-register voice with an audible smile. Express calm enthusiasm in the welcome and genuine curiosity in the question. Moderate tempo. ",
+      "Native Russian woman around 36. Soft and comforting, warm soothing lower female register, kind and reassuring, clear and measured. Use gentle pauses like a thoughtful professional. ",
+      "Молодая женщина, естественный московский говор, дружелюбный администратор. Улыбка в голосе, тёплая уверенная интонация. Очень ясная дикция. Говори с теплом, не спеша. ",
+      "Взрослая женщина, носитель русского языка. Мягкий бархатный женский голос, чуть ниже среднего. Спокойно и участливо, без напора. Неторопливо, с очень чёткими окончаниями и естественными паузами. "]
     # Batch the autoregressive model and decode audio one item at a time to limit RAM.
     tok=q.model.speech_tokenizer
     decode=tok.decode
@@ -64,7 +64,7 @@ def render():
     print("Synthesizing a pair of takes per style",flush=True)
     with torch.inference_mode():
         waves,sr=q.generate_voice_design(text=[TEXT]*len(styles),language="Russian",
-             instruct=[style+common for style in styles],temperature=.76,top_p=.92,
+             instruct=[style+common for style in styles],temperature=.84,top_p=.92,
              subtalker_temperature=.83,max_new_tokens=238)
     print('Rendered in',round(time.monotonic()-t,1),'seconds',sr,'Hz',flush=True)
     for i,w in enumerate(waves):
@@ -111,15 +111,32 @@ def evaluate():
         meta=dict(take=i,seconds=sec,asr=heard,wordDistance=faults,medianHz=round(float(np.median(pitch))) if pitch else None,peak=round(float(np.max(abs(signal))),4),sha256=hashlib.sha256(tmp.read_bytes()).hexdigest())
         print('RENDER',json.dumps(meta,ensure_ascii=False))
         candidates.append(meta)
+    # Validate the actual MP3s with a separate recognizer, no initial text prompt.
+    cmd('greeting-env/bin/python','-m','pip','install','--no-cache-dir','-q','more-itertools==10.7.0','numba==0.61.2','tiktoken==0.11.0','tqdm==4.67.1')
+    cmd('greeting-env/bin/python','-m','pip','install','--no-cache-dir','-q','--no-deps','openai-whisper==20250625')
+    cmd('greeting-env/bin/python','-u','tools021/verify-speech.py','takes',seconds=570)
+    checked=json.loads(Path("blind-text.json").read_text())
+    def same(t):return ''.join(words(t))==''.join(words(TEXT))
+    for m in candidates:
+        m['blindTranscription']=checked[str(m['take'])]
+    previous=json.loads((OUT/'render.json').read_text()) if (OUT/'render.json').exists() else None
     selected={}
     for j,k in enumerate(['01','03']):
         valid=[m for m in candidates[j::2] if 6.5<m['seconds']<18.7 and m['peak']>.09 and m['wordDistance']<=11]
-        assert valid,'No intelligible take for '+k
-        best=min(valid,key=lambda m:(m['wordDistance'],abs(m['seconds']-(10 if not j else 11.6))))
+        valid=[m for m in valid if same(m['blindTranscription']) and m['medianHz'] and 160<m['medianHz']<315]
+        if not valid:
+            print('No confirmed improvement for',k)
+            if previous is None:raise RuntimeError('Need another take')
+            selected[k]=previous['takes'][k]
+            selected[k].setdefault('seed',previous.get('seed'))
+            continue
+        best=min(valid,key=lambda m:(m['wordDistance'],abs(m['medianHz']-(245 if j==0 else 210)),abs(m['seconds']-(10 if not j else 11.6))))
+        best['seed']=SEED
         shutil.copyfile('take'+str(best['take'])+'.mp3',OUT/(k+'.mp3'))
         selected[k]=best
     assert selected['01']['sha256']!=selected['03']['sha256']
-    meta={'model':MODEL,'revision':REV,'text':TEXT,'seed':SEED,'referenceAudio':False,'sampleRate':24000,'takes':selected}
+    if not any(t.get('seed')==SEED for t in selected.values()):return
+    meta={'model':MODEL,'revision':REV,'text':TEXT,'referenceAudio':False,'sampleRate':24000,'takes':selected}
     (OUT/'render.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2)+'\n')
 if __name__=='__main__':
     if len(sys.argv)==1:main()
