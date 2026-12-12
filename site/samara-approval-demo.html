@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Буль-Буль · ИИшечка · Очередь утверждения (демо)</title>
+<style>
+:root{color-scheme:light;font:16px/1.5 system-ui,sans-serif;color:#142c3d;background:#edf5f8}
+*{box-sizing:border-box}body{max-width:1080px;margin:auto;padding:24px}header{margin-bottom:20px}h1{font-size:clamp(23px,3vw,34px);margin:8px 0}h2{font-size:19px;margin:0 0 12px}.muted{color:#496477}.notice{background:#fff1cf;border-left:5px solid #b77900;padding:13px;border-radius:8px;margin:10px 0 20px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:white;border:1px solid #d5e4ec;border-radius:14px;padding:20px;box-shadow:0 1px 5px #142c3d0a}textarea,input,select{width:100%;padding:12px;border:1px solid #b6cbd6;border-radius:9px;font:inherit;background:white}textarea{min-height:110px;resize:vertical}label{font-weight:600;display:block;margin:12px 0 6px}
+button{border:0;border-radius:9px;background:#075a72;color:white;padding:11px 15px;font:inherit;cursor:pointer;margin:8px 5px 0 0}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#e5f1f5;color:#164b60}.danger{background:#8c2635}.status{font-weight:700;margin:10px 0}.log{font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;max-height:230px;overflow:auto;background:#f1f6f9;padding:12px;border-radius:8px}.wide{grid-column:1/-1}
+@media(max-width:700px){body{padding:12px}.layout{grid-template-columns:1fr}.panel{padding:14px}}
+</style></head>
+<body><header><small>БУЛЬ-БУЛЬ · САМАРА · ИИШЕЧКА</small><h1>Очередь согласования ответа</h1><p class="muted">Изолированный тренажёр для администратора. Без сервера, GoCRM и реальных мессенджеров.</p></header>
+<div class="notice"><strong>УЧЕБНЫЙ РЕЖИМ.</strong> Никакие сообщения не отправляются в VK, MAX, Telegram или GoCRM. Кнопка «Утвердить» только меняет состояние в этом браузере. Вводите исключительно вымышленные сообщения без персональных данных.</div>
+<div class="layout">
+<section class="panel"><h2>1. Учебное обращение</h2>
+<label for="event">ID входящего события</label><input id="event" value="TEST-SAM-001" maxlength="60">
+<label for="intent">Тема</label><select id="intent"><option value="schedule">Запись на занятие</option><option value="price">Стоимость</option><option value="transfer">Перенос</option><option value="other">Другой вопрос</option></select>
+<label for="incoming">Сообщение вымышленного родителя</label><textarea id="incoming">Здравствуйте! Хочу записаться на первое занятие. Какие есть варианты?</textarea>
+<button id="receive">Принять в очередь</button><button id="duplicate" class="secondary">Проверить повтор</button>
+<p id="receiveStatus" class="muted" aria-live="polite">Ожидает учебного события.</p></section>
+<section class="panel"><h2>2. Черновик ИИшечки</h2>
+<p id="state" class="status" aria-live="polite">Нет обращения</p>
+<label for="draft">Текст на согласование</label><textarea id="draft" disabled></textarea>
+<button id="approve" disabled>Утвердить (только демо)</button>
+<button id="reject" class="danger" disabled>Отклонить</button>
+<button id="escalate" class="secondary" disabled>Передать человеку</button>
+<p id="delivery" class="muted">Реальная отправка технически отсутствует.</p></section>
+<section class="panel wide"><h2>3. Журнал действий</h2><p class="muted">Журнал хранится только до обновления страницы; не содержит реальных контактов.</p><div id="audit" class="log" aria-live="polite">Событий пока нет.</div></section>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const seen=new Set(),logs=[];let current=null;
+const stamp=()=>new Date().toLocaleTimeString("ru-RU");
+const audit=(action,id,detail="")=>{logs.push(stamp()+" | "+action+" | "+id+(detail?" | "+detail:""));$("audit").textContent=logs.join("\n")};
+const state=()=>{$("state").textContent=current?"Состояние: "+current.status:"Нет обращения";const pending=!!current&&current.status==="Ожидает утверждения";$("draft").disabled=!pending;for(const id of ["approve","reject","escalate"])$(id).disabled=!pending};
+const templates={
+ schedule:"Здравствуйте! Подскажите, пожалуйста, какой возраст у ребёнка и какой центр вам удобен? Я уточню доступные варианты у администратора. Место и время пока не подтверждены.",
+ price:"Здравствуйте! Стоимость зависит от программы и центра. Уточните, пожалуйста, возраст ребёнка и интересующий адрес — администратор проверит актуальные условия и предложит подходящий вариант.",
+ transfer:"Здравствуйте! Помогу передать запрос на перенос администратору. Уточните, пожалуйста, центр и желаемый день. Действующую запись не меняем, пока сотрудник не подтвердит новое время.",
+ other:"Здравствуйте! Спасибо за вопрос. Я передам его администратору, чтобы он проверил информацию и вернулся с точным ответом."
+};
+function receive(){const id=$("event").value.trim(),input=$("incoming").value.trim();
+if(!/^[A-Za-z0-9_-]{4,60}$/.test(id)){$("receiveStatus").textContent="Введите учебный ID: буквы, цифры, дефис или подчёркивание.";return}
+if(!input){$("receiveStatus").textContent="Введите учебное обращение.";return}
+if(seen.has(id)){$("receiveStatus").textContent="Повтор события "+id+" отклонён. Новый черновик не создан.";audit("DUPLICATE_IGNORED",id);return}
+seen.add(id);current={id,status:"Ожидает утверждения"};$("draft").value=templates[$("intent").value];$("receiveStatus").textContent="Учебное обращение принято в очередь: "+id;audit("RECEIVED",id);audit("DRAFT_CREATED",id);$("delivery").textContent="Исходящее сообщение не отправлялось.";state()}
+$("receive").addEventListener("click",receive);
+$("duplicate").addEventListener("click",()=>{const id=$("event").value.trim();if(seen.has(id)){$("receiveStatus").textContent="Дубль "+id+" найден: повтор не создаёт вторую задачу.";audit("DUPLICATE_IGNORED",id)}else $("receiveStatus").textContent="ID "+id+" ещё не поступал."});
+$("approve").addEventListener("click",()=>{if(!current||current.status!=="Ожидает утверждения")return;if(!$("draft").value.trim()){alert("Пустой ответ нельзя утверждать.");return}current.status="Утверждён в учебной очереди";audit("ADMIN_APPROVED",current.id,"без отправки");$("delivery").textContent="Утверждено в демо. В VK/MAX/Telegram НЕ отправлено.";state()});
+$("reject").addEventListener("click",()=>{if(!current||current.status!=="Ожидает утверждения")return;current.status="Отклонён администратором";audit("ADMIN_REJECTED",current.id);state()});
+$("escalate").addEventListener("click",()=>{if(!current||current.status!=="Ожидает утверждения")return;current.status="Передан человеку";audit("HUMAN_HANDOFF",current.id);state()});
+</script></body></html>
