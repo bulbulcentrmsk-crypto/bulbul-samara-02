@@ -215,3 +215,5 @@ const seedText='В бассейн на первое занятие. В воск�
 function seed(w,opt={},txt=seedText){let c=newCase(w,{age:24,eligible:true,...opt});incoming(w,c,txt,{mid:'a'+c.id});return c}
 return {env,fixtures,centers,setCenter,setCoach,refresh,newCase,seed,windows,hold,assign,release,advance,analyze,route,evaluate,plan,preview,choose,simulate,complete,valid,dest,note,trace,hm,tutors,days,allowed,label,identity,over,copy,key,seedText,link,incoming,pause,isolate,nextDay,stats}
 }
+
+if (typeof module !== 'undefined' && module.exports) module.exports = Samara;
