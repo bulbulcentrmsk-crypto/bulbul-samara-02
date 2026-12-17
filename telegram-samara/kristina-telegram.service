@@ -1,0 +1,23 @@
+[Unit]
+Description=Kristina Telegram responder
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=kristina-telegram
+StateDirectoryMode=0700
+EnvironmentFile=/etc/kristina-telegram.env
+ExecStart=/usr/bin/flock -n /var/lib/kristina-telegram/listener.lock /usr/bin/node /opt/kristina-telegram/worker.mjs
+Restart=always
+RestartSec=10
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
